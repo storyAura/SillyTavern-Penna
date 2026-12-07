@@ -27,7 +27,9 @@ const T = zh ? {
     greeting: '新聊天的开场白也出图',
     attach: '图片贴在原回复下面',
     persona: '带上我的人设(画到自己时用)',
-    working: 'Penna 正在写提示词并出图…',
+    working: 'Penna 正在写提示词并出图…(点这里不等了)',
+    stopped: '不等这张了。Penna 那边可能还在出,图在 Penna 里看',
+    autoFailed: '自动出图这次没成:',
     busy: 'Penna 还在出上一张',
     noReply: '没有可以画的回复',
     offline: '连不上 Penna:确认 Penna 开着、对外接口已打开',
@@ -49,7 +51,9 @@ const T = zh ? {
     greeting: 'Also illustrate the greeting of a new chat',
     attach: 'Attach images to the reply itself',
     persona: 'Include my persona (for pictures of me)',
-    working: 'Penna is writing the prompt and generating…',
+    working: 'Penna is writing the prompt and generating… (click to stop waiting)',
+    stopped: 'Stopped waiting. Penna may still be generating; look for the image in Penna',
+    autoFailed: 'Automatic image failed this time: ',
     busy: 'Penna is still working on the last one',
     noReply: 'No reply to illustrate',
     offline: 'Cannot reach Penna: make sure it is running with the External API on',
@@ -98,8 +102,9 @@ async function pair() {
 }
 
 /** 调 Penna 接口的一个工具,返回 structuredContent;做不成时抛出给人看的错误。
- *  没有令牌、或令牌失效了(Penna 里重新生成过)就先配对一次。 */
-async function penna(tool, args, retried = false) {
+ *  没有令牌、或令牌失效了(Penna 里重新生成过)就先配对一次。
+ *  [signal] 停下时不再等(用户点了不等):抛出 signal.reason。 */
+async function penna(tool, args, signal, retried = false) {
     const { url } = settings();
     const token = settings().token || await pair();
     let res;
@@ -108,22 +113,35 @@ async function penna(tool, args, retried = false) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
             body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } }),
+            signal,
         });
     } catch {
+        if (signal?.aborted) throw signal.reason;
         throw new Error(T.offline);
     }
     if (res.status === 401 && !retried) {
         settings().token = '';
-        return penna(tool, args, true);
+        return penna(tool, args, signal, true);
     }
     if (!res.ok) throw new Error(`Penna HTTP ${res.status}`);
-    const body = await res.json();
+    let body;
+    try {
+        body = await res.json();
+    } catch (e) {
+        // 回应读到一半时停下的也算停下。
+        if (signal?.aborted) throw signal.reason;
+        throw e;
+    }
     if (body.error) throw new Error(body.error.message);
     if (body.result?.isError) throw new Error(body.result.content?.[0]?.text || 'Penna');
     return body.result.structuredContent;
 }
 
 let busy = false;
+
+/** 自动出图上一次是为什么没成。同一个原因只提醒一次,出成一张之后再出问题才再提醒:
+ *  Penna 没开、正在回复别的对话时,每来一条回复都弹一条红色报错太吵。 */
+let lastAutoProblem = '';
 
 /** 画哪一条:[id] 是聊天里第几条;不给就是最新那条角色回复,给了 [text] 就画这段字(不挂到哪条上)。
  *  [ask] 是那条回复前用户自己发的话,Penna 先看它弄清用户想看什么。 */
@@ -161,9 +179,18 @@ async function illustrate(text, id = null, quiet = false) {
     const background = backgroundOf(c);
     const chatId = c.getCurrentChatId();
     busy = true;
-    const toast = toastr.info(T.working, 'Penna', { timeOut: 0, extendedTimeOut: 0, tapToDismiss: false });
+    // 点提示就不等了。不设时限:出视频要多久说不准,要不要等由用户定。
+    // Penna 的接口没有「取消」,那边在出的会照常出完、留在 Penna 里。
+    const wait = new AbortController();
+    const toast = toastr.info(T.working, 'Penna', {
+        timeOut: 0,
+        extendedTimeOut: 0,
+        tapToDismiss: false,
+        onclick: () => wait.abort(new Error(T.stopped)),
+    });
     try {
-        const { prompt, images, data } = await penna('story_illustrate', { text: story, context: background, ask, inline: true });
+        const { prompt, images, data } = await penna('story_illustrate', { text: story, context: background, ask, inline: true }, wait.signal);
+        lastAutoProblem = '';
         if (ctx().getCurrentChatId() !== chatId) {
             toastr.warning(T.moved, 'Penna');
             return prompt;
@@ -204,7 +231,15 @@ async function illustrate(text, id = null, quiet = false) {
         await c.saveChat();
         return prompt;
     } catch (e) {
-        toastr.error(e.message, 'Penna');
+        if (e.message === T.stopped) {
+            toastr.info(T.stopped, 'Penna');
+        } else if (!quiet) {
+            toastr.error(e.message, 'Penna');
+        } else if (e.message !== lastAutoProblem) {
+            // 自动出图:没人在等这一张,不弹红色报错;同一个原因只说一次。
+            lastAutoProblem = e.message;
+            toastr.warning(T.autoFailed + e.message, 'Penna');
+        }
         return '';
     } finally {
         busy = false;

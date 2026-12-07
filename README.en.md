@@ -14,7 +14,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.18.0-7C3AED)](https://github.com/SillyTavern/SillyTavern) [![Penna](https://img.shields.io/badge/Penna-1.0.5--261206--10--dev-F26D7D)](https://github.com/storyAura/Penna) [![SLIM](https://img.shields.io/badge/Best%20Practices%20from-SLIM-blue)](https://nasa-ammos.github.io/slim/)
 
-A SillyTavern extension built for [Penna](https://github.com/storyAura/Penna), a text-to-image prompt workbench that uses ComfyUI as its image backend. The extension sends a character reply, together with the character description, to Penna. The scene enters Penna's workspace chat as a message; the Agent reads it with the current Preset, picks the most visual moment, writes the prompt, and generates with the current ComfyUI workflow. The image comes back to the SillyTavern chat as a message, while the scene, the draft and the image stay in Penna for further edits and new generations.
+A SillyTavern extension built for [Penna](https://github.com/storyAura/Penna), a text-to-image prompt workbench that normally uses ComfyUI as its image backend and can also generate with NovelAI through an image-backend plugin such as [Penna-NovelAI](https://github.com/storyAura/Penna-NovelAI). The extension sends a character reply, together with the character description, to Penna. The scene enters Penna's workspace chat as a message; the Agent reads it with the current Preset, picks the most visual moment, writes the prompt, and generates with Penna's current image backend (the ComfyUI workflow, or the image-backend plugin in use). The image comes back to the SillyTavern chat as a message, while the scene, the draft and the image stay in Penna for further edits and new generations.
 
 [Penna](https://github.com/storyAura/Penna) | [Penna plugin spec](https://github.com/storyAura/Penna/blob/dev/docs/plugin-spec.md) (Chinese) | [Issues](https://github.com/storyAura/SillyTavern-Penna/issues)
 
@@ -27,7 +27,7 @@ Penna feedback and discussion group on QQ (Chinese): **1136061419**
 * **One-click illustration**: **Penna image** in the wand menu illustrates the latest character reply; the feather in a message's **…** menu illustrates that message; `/penna` illustrates the latest reply or the given text and returns the prompt.
 * **Your words first**: the message you sent before the reply goes along, so the Agent knows what you want to see before it picks a moment from the scene.
 * **Prompts written with your Penna setup**: uses Penna's current Preset, jailbreak settings, Skills and character library, and reads appearance and outfit details from the character card and status blocks in the reply.
-* **Images generated with your Penna setup**: uses Penna's current ComfyUI server and workflow, with Penna's batch size.
+* **Images generated with your Penna setup**: uses Penna's current image backend (ComfyUI server and workflow, or the image-backend plugin in use, such as NovelAI), with Penna's batch size.
 * **Kept in Penna**: each illustration opens a new page in Penna's **SillyTavern** series, and the scene shows as a source card in the chat.
 * **Automatic illustration**: one image every N character replies (N is configurable; 1 means every reply), and optionally for the greeting of a new chat.
 * **Attach to the reply**: images can attach to the reply itself or come as a separate message.
@@ -49,7 +49,7 @@ Penna feedback and discussion group on QQ (Chinese): **1136061419**
 ### Requirements
 
 * [SillyTavern](https://github.com/SillyTavern/SillyTavern) (tested with 1.18.0)
-* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-10-dev or later, connected to a working ComfyUI
+* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-10-dev or later, connected to a working ComfyUI (or with an image-backend plugin set up)
 * SillyTavern and Penna on the same PC, with SillyTavern opened at `http://127.0.0.1` or `http://localhost`
 
 ### Setup Instructions
@@ -66,7 +66,7 @@ Penna feedback and discussion group on QQ (Chinese): **1136061419**
 
 1. Chat with a character in SillyTavern.
 2. Click **Penna image** in the wand menu, or the feather in a message's **…** menu.
-3. Wait while Penna writes the prompt and generates (the time depends on your model and ComfyUI). The image appears as a new message in the chat, and a new draft page appears in Penna's workspace.
+3. Wait while Penna writes the prompt and generates (the time depends on your model and image backend). To stop waiting, click the "Penna is writing the prompt and generating" notice; otherwise it waits until Penna answers (videos take longer). The image appears as a new message in the chat, and a new draft page appears in Penna's workspace.
 
 ### Usage Examples
 
@@ -92,6 +92,10 @@ See [Releases](https://github.com/storyAura/SillyTavern-Penna/releases) for vers
    - Update to v1.2.1 or later. The extension removes Penna's images from what is sent to the model; the chat still shows them.
 5. "Penna's chat is replying"
    - Penna's workspace chat is generating; click again when it finishes.
+6. It keeps saying "Penna is still working on the last one"
+   - Click the "Penna is writing the prompt and generating…" notice to stop waiting for that image (Penna finishes what it started; the image stays in Penna).
+7. With automatic images on, a yellow notice says "Automatic image failed this time"
+   - A failed automatic image is reported once per reason (Penna closed, Penna's chat replying, and so on). The same reason is not reported again until an image succeeds.
 
 ## Contributing
 

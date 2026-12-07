@@ -14,7 +14,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![SillyTavern](https://img.shields.io/badge/SillyTavern-1.18.0-7C3AED)](https://github.com/SillyTavern/SillyTavern) [![Penna](https://img.shields.io/badge/Penna-1.0.5--261206--10--dev-F26D7D)](https://github.com/storyAura/Penna) [![SLIM](https://img.shields.io/badge/Best%20Practices%20from-SLIM-blue)](https://nasa-ammos.github.io/slim/)
 
-为 [Penna 羽毛笔](https://github.com/storyAura/Penna) 适配的 SillyTavern 扩展。Penna 是文生图提示词工作台,以 ComfyUI 为出图后端。这个扩展把一条角色回复连同角色设定交给 Penna:剧情作为一条消息进入 Penna 工作台的对话,Agent 按当前的 Preset 读懂剧情,挑出最有画面感的一刻写成提示词,用当前的 ComfyUI 工作流出图,图片作为一条消息回到 SillyTavern 的聊天里。剧情、成稿和图片同时保存在 Penna 中,可以继续修改、重新出图。
+为 [Penna 羽毛笔](https://github.com/storyAura/Penna) 适配的 SillyTavern 扩展。Penna 是文生图提示词工作台,平时以 ComfyUI 为出图后端,装了出图插件(如 [Penna-NovelAI](https://github.com/storyAura/Penna-NovelAI))也可以用 NovelAI 出图。这个扩展把一条角色回复连同角色设定交给 Penna:剧情作为一条消息进入 Penna 工作台的对话,Agent 按当前的 Preset 读懂剧情,挑出最有画面感的一刻写成提示词,用 Penna 当前的出图后端(ComfyUI 的工作流,或选用中的出图插件)出图,图片作为一条消息回到 SillyTavern 的聊天里。剧情、成稿和图片同时保存在 Penna 中,可以继续修改、重新出图。
 
 [Penna](https://github.com/storyAura/Penna) | [Penna 插件规范](https://github.com/storyAura/Penna/blob/dev/docs/plugin-spec.md) | [问题反馈](https://github.com/storyAura/SillyTavern-Penna/issues)
 
@@ -27,7 +27,7 @@ Penna 反馈交流群(QQ 群):**1136061419**
 * **一键配图**:魔杖菜单「Penna 出图」画最新一条角色回复;每条消息「…」里的羽毛笔画那一条;`/penna` 命令画最新回复或命令后的文字,并返回提示词。
 * **先看你说了什么**:连同这条回复前你自己发的那句话一起交给 Penna,Agent 先弄清你想看到什么,再从剧情里挑画面。
 * **按 Penna 的设置写提示词**:沿用 Penna 当前的 Preset、穿甲弹、Skill 和角色库,读取角色卡描述和回复里状态栏的外貌、服装。
-* **按 Penna 的设置出图**:使用 Penna 当前的 ComfyUI 和工作流,每次张数照 Penna 的设置。
+* **按 Penna 的设置出图**:使用 Penna 当前的出图后端(ComfyUI 和工作流,或选用中的出图插件,如 NovelAI),每次张数照 Penna 的设置。
 * **在 Penna 留档**:每次配图在 Penna 的「SillyTavern」系列里新开一页,对话中以来源卡片显示剧情。
 * **自动出图**:角色每回复 N 条自动出一张(N 可设,1 为每条);新聊天的开场白也可以出图。
 * **贴在原回复下面**:图片可以挂在那条回复上,也可以单独成一条消息。
@@ -49,7 +49,7 @@ Penna 反馈交流群(QQ 群):**1136061419**
 ### Requirements
 
 * [SillyTavern](https://github.com/SillyTavern/SillyTavern)(在 1.18.0 上测试通过)
-* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-10-dev 或更新版本,已接入 ComfyUI 并能出图
+* [Penna](https://github.com/storyAura/Penna) 1.0.5-261206-10-dev 或更新版本,已接入 ComfyUI(或装好出图插件)并能出图
 * SillyTavern 和 Penna 在同一台电脑上,SillyTavern 用 `http://127.0.0.1` 或 `http://localhost` 打开
 
 ### Setup Instructions
@@ -66,7 +66,7 @@ Penna 反馈交流群(QQ 群):**1136061419**
 
 1. 在 SillyTavern 里和角色聊天。
 2. 点魔杖菜单的「Penna 出图」,或点某条消息「…」里的羽毛笔。
-3. 等待 Penna 写提示词、出图(时间取决于模型和 ComfyUI)。图片作为一条新消息出现在聊天里,Penna 工作台里同时多出一页成稿。
+3. 等待 Penna 写提示词、出图(时间取决于模型和出图后端)。不想等了就点一下那条「正在写提示词并出图」的提示;不点就一直等到 Penna 交回来(出视频会比较久)。图片作为一条新消息出现在聊天里,Penna 工作台里同时多出一页成稿。
 
 ### Usage Examples
 
@@ -92,6 +92,10 @@ Penna 反馈交流群(QQ 群):**1136061419**
    - 升级到 v1.2.1 或更新版本。扩展在发给模型之前去掉 Penna 贴的图,聊天里照常显示。
 5. 提示「Penna 的对话正在回复」
    - Penna 工作台的对话正在生成,等它说完再点。
+6. 一直显示「Penna 还在出上一张」
+   - 点一下屏幕上那条「Penna 正在写提示词并出图…」的提示就不再等这一张(Penna 那边在出的会照常出完,图留在 Penna 里)。
+7. 开着自动出图,黄色提示「自动出图这次没成」
+   - 自动出的图没成时只提醒一次原因(Penna 没开、正在回复别的对话等),之后同样的原因不再提醒,出成一张后才会再提醒。
 
 ## Contributing
 
